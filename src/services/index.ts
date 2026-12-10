@@ -1,0 +1,7 @@
+export * from "./config.service"
+export * from "./preview.service"
+export * from "./pedidos.service"
+export * from "./credito.service"
+export * from "./users.service"
+export * from "./contatos.service"
+export * from "./credits.service"
