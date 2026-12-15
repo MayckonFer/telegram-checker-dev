@@ -11,4 +11,14 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "./src"),
     },
   },
+  server: {
+    proxy: {
+      "/numbercheck-api": {
+        target: "https://webscrap.bigdates.com.br:3830",
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path.replace(/^\/numbercheck-api/, ""),
+      },
+    },
+  },
 })

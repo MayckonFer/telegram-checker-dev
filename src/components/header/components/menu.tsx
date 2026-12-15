@@ -52,6 +52,7 @@ export function Menu() {
     window.setTimeout(() => {
       signOut()
       navigate('/', { replace: true })
+      setIsSigningOut(false)
     }, 3000)
   }
 

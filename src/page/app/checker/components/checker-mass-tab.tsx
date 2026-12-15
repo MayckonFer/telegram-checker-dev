@@ -34,12 +34,9 @@ type CheckerMassTabProps = {
 }
 
 function downloadExampleSpreadsheet(inputType: CheckerInputType) {
-  const content =
-    inputType === "email"
-      ? ["email", "ana@empresa.com", "joao@empresa.com", "contato@marca.com"].join(
-          "\n"
-        )
-      : ["numero", "11999998888", "21998761234", "41991234567"].join("\n")
+  const content = ["numero", "11999998888", "21998761234", "41991234567"].join(
+    "\n"
+  )
 
   const blob = new Blob([content], { type: "text/csv;charset=utf-8;" })
   const url = URL.createObjectURL(blob)

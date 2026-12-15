@@ -136,15 +136,6 @@ export function getCheckerColumns(): ColumnDef<CheckerFile>[] {
       cell: ({ row }) => <TruncatedHoverCell value={row.getValue<string>('fileName')} />,
     },
     {
-      accessorKey: 'varianteLabel',
-      meta: { label: 'Variante' },
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Variante" />,
-      filterFn: 'equalsString',
-      cell: ({ row }) => (
-        <span className="whitespace-nowrap">{row.original.varianteLabel}</span>
-      ),
-    },
-    {
       accessorKey: 'createdAt',
       meta: { label: 'Data/Hora' },
       header: ({ column }) => <DataTableColumnHeader column={column} title="Data/Hora" />,

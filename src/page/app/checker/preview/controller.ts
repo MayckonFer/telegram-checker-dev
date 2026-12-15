@@ -115,7 +115,11 @@ export function useCheckerPreviewController() {
   const custo = custoOverride ?? custoFromPreview
 
   const minNumeros =
-    configQuery.data?.min_numeros ?? preview?.resumo.minimo_numeros ?? 500
+    configQuery.data?.min_numeros ??
+    configQuery.data?.min_linhas ??
+    preview?.resumo.minimo_numeros ??
+    preview?.resumo.minimo_linhas ??
+    500
 
   const blockers = useMemo(
     () =>
@@ -200,11 +204,15 @@ export function useCheckerPreviewController() {
       fileName: file.name,
       inputType,
     }
-    const debitoEstimado = custo?.custo_estimado_usd
+    const debitoEstimadoPreview = custo?.custo_estimado_usd
 
     try {
       const data = await createPedidoMutation.mutateAsync(payload)
       const nextCredito = Number(data.credito)
+      const debitoEstimado =
+        typeof data.custo_estimado === 'number'
+          ? data.custo_estimado
+          : debitoEstimadoPreview
       const currentUser = getAuthUser()
 
       if (currentUser && Number.isFinite(nextCredito)) {

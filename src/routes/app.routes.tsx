@@ -12,6 +12,8 @@ import { Clients } from '@/page/app/clients'
 import { HistoricClients } from '@/page/app/clients/historic-clients'
 import { Credits } from '@/page/app/credits'
 import { Dashboard } from '@/page/app/dashboard'
+import PrivacyPolicy from '@/page/auth/legal/privacy'
+import TermsOfService from '@/page/auth/legal/terms'
 import { Plans } from '@/page/app/plans'
 import { Statement } from '@/page/app/statement'
 import { Users } from '@/page/app/users'
@@ -36,5 +38,13 @@ export const appRoutes: RouteObject[] = [
       { path: '/clients/historic-clients', element: <HistoricClients /> },
       { path: '/users', element: <Users /> },
     ],
+  },
+  {
+    path: '/termos-de-servico',
+    element: <TermsOfService />,
+  },
+  {
+    path: '/politica-de-privacidade',
+    element: <PrivacyPolicy />,
   },
 ]

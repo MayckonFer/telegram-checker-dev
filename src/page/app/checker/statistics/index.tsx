@@ -54,7 +54,6 @@ export function CheckerStatistics() {
           Estatísticas: {file.fileName}
         </h2>
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <span>Variante: {file.varianteLabel}</span>
           <span>Total: {formatNumber(stats.total ?? file.total)} registros</span>
           <span>Encontrados: {formatNumber(file.whatsapp)}</span>
           <span>Gasto: {moneyFormat(file.gasto)}</span>

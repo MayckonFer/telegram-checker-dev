@@ -1,5 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 
+import { statementQueryKeys } from '@/page/app/statement/query-keys'
+
 import { setPendingCreditReason } from './credit-change-reason'
 import { creditsQueryKeys } from './query-keys'
 
@@ -17,6 +19,9 @@ export function useInvalidateCredits() {
       setPendingCreditReason(options.reason, options.ttlMs)
     }
 
-    await queryClient.invalidateQueries({ queryKey: creditsQueryKeys.me() })
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: creditsQueryKeys.me() }),
+      queryClient.invalidateQueries({ queryKey: statementQueryKeys.all }),
+    ])
   }
 }

@@ -1,5 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext } from 'react'
+import { createContext, useCallback, useContext, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
+
+import { useAuth } from "@/context/auth-provider"
+import { setUnauthorizedHandler } from "@/lib/session-unauthorized"
 
 type SessionContextValue = {
   expireSession: () => void
@@ -7,11 +11,22 @@ type SessionContextValue = {
 
 const SessionContext = createContext<SessionContextValue | undefined>(undefined)
 
-/** UI clone: sessão demo — sem expiração / redirect para login. */
 export function SessionProvider({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate()
+  const { signOut } = useAuth()
+
   const expireSession = useCallback(() => {
-    // no-op
-  }, [])
+    signOut()
+    navigate("/", { replace: true })
+  }, [navigate, signOut])
+
+  useEffect(() => {
+    setUnauthorizedHandler(expireSession)
+
+    return () => {
+      setUnauthorizedHandler(null)
+    }
+  }, [expireSession])
 
   return (
     <SessionContext.Provider value={{ expireSession }}>
@@ -24,7 +39,7 @@ export function useSession() {
   const context = useContext(SessionContext)
 
   if (!context) {
-    throw new Error('useSession must be used within a SessionProvider')
+    throw new Error("useSession must be used within a SessionProvider")
   }
 
   return context

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { useAuth } from '@/context/auth-provider'
 import { getConfig } from '@/services/config.service'
-import { getPedido } from '@/services/pedidos.service'
+import { getPedido, listAllPedidoItens } from '@/services/pedidos.service'
 import {
   canAccessProcessamentoResults,
   isProcessamentoPending,
@@ -39,22 +39,32 @@ export function useCheckerPedidoController(pedidoId: string) {
 
   const pedido = pedidoQuery.data
   const file = pedido ? mapPedidoToCheckerFile(pedido, exportDiasLimite) : null
-  const contatos = mapPedidoContatos(pedido?.contatos)
   const canAccess = file ? canAccessProcessamentoResults(file.status) : false
   const isExpired = file ? isCheckerFileExpired(file.expiresAt) : false
   const isPending = file ? isProcessamentoPending(file.status) : false
+
+  const itensQuery = useQuery({
+    queryKey: checkerQueryKeys.pedidoItens(pedidoId),
+    queryFn: () => listAllPedidoItens(pedidoId),
+    enabled: enabled && canAccess,
+  })
+
+  const contatos = mapPedidoContatos(itensQuery.data)
+  const isLoadingResults = canAccess && itensQuery.isLoading
 
   return {
     file,
     contatos,
     exportDiasLimite,
-    isLoading: pedidoQuery.isLoading || configQuery.isLoading,
-    isError: pedidoQuery.isError,
-    isFetching: pedidoQuery.isFetching,
+    isLoading: pedidoQuery.isLoading || configQuery.isLoading || isLoadingResults,
+    isError: pedidoQuery.isError || (canAccess && itensQuery.isError),
+    isFetching: pedidoQuery.isFetching || itensQuery.isFetching,
     canAccess,
     isExpired,
     isPending,
     notFound: pedidoQuery.isError || (!pedidoQuery.isLoading && !pedido),
-    refetch: pedidoQuery.refetch,
+    refetch: async () => {
+      await Promise.all([pedidoQuery.refetch(), itensQuery.refetch()])
+    },
   }
 }

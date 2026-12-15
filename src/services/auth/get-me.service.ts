@@ -1,29 +1,32 @@
+import { authApi } from "@/lib/axios"
 import {
-  getAuthUser,
   mapApiUserToAuthUser,
   setAuthUser,
   type AuthUser,
 } from "@/lib/auth-token"
 
-/** UI clone: devolve o usuário do localStorage (sem API). */
+type MeApiResponse = {
+  id: number | string
+  nome: string
+  email: string
+  role: string
+  credito?: number | string
+  ativo?: boolean
+  base2b_client_id?: number | string | null
+}
+
 export async function getMe(): Promise<AuthUser> {
-  await new Promise((resolve) => setTimeout(resolve, 80))
+  const { data } = await authApi.get<MeApiResponse>("/auth/me")
 
-  const existing = getAuthUser()
-  if (existing) {
-    setAuthUser(existing)
-    return existing
-  }
-
-  const fallback = mapApiUserToAuthUser({
-    id: 1,
-    nome: "Usuário Demo",
-    email: "demo@example.com",
-    role: "admin",
-    credito: 1000,
-    ativo: true,
+  const user = mapApiUserToAuthUser({
+    id: data.id,
+    nome: data.nome,
+    email: data.email,
+    role: data.role,
+    credito: data.credito,
+    ativo: data.ativo,
   })
 
-  setAuthUser(fallback)
-  return fallback
+  setAuthUser(user)
+  return user
 }

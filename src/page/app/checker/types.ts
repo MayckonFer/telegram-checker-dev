@@ -68,7 +68,6 @@ export type TelegramAccountTipo = "profile" | "page" | "none"
 export type AplicativoTipo = TelegramAccountTipo
 
 export type TelegramLookupStatus = "found" | "not_resolved"
-export type SignalLookupStatus = "found" | "not_found_or_private"
 
 /** Resultado de linha na consulta em massa. */
 export type CheckerPhoneResult = {
@@ -86,7 +85,7 @@ export type CheckerPhoneResult = {
   statusItem: string
 }
 
-/** Resultado da consulta simples por telefone (Telegram + Signal). */
+/** Resultado da consulta simples por telefone (Telegram). */
 export type SimpleQueryResult = {
   id: string
   phone: string
@@ -100,7 +99,5 @@ export type SimpleQueryResult = {
   bio: string
   avatarUrl: string | null
   photoExpiresAt: string | null
-  signalStatus: SignalLookupStatus
-  existsOnSignal: boolean
   consultadoEm: string | null
 }

@@ -23,11 +23,14 @@ export function getQuantidadeCobravel(
 ) {
   if (!preview) return 0
 
-  return (
-    preview.novos.length +
-    preview.elegiveis_reprocessar.length +
-    (reprocessarRecentes ? preview.recentes.length : 0)
-  )
+  const novos = preview.resumo.novos ?? preview.novos.length
+  const elegiveis =
+    preview.resumo.elegiveis_reprocessar ?? preview.elegiveis_reprocessar.length
+  const recentes = reprocessarRecentes
+    ? (preview.resumo.recentes ?? preview.recentes.length)
+    : 0
+
+  return novos + elegiveis + recentes
 }
 
 export function collectPreviewWarnings(preview: PreviewResponse | null) {
@@ -124,4 +127,4 @@ export function resolveConfirmBlockers(options: {
 
 export type PreviewWizardStep = 'arquivo' | 'analise' | 'confirmar'
 
-export const DEFAULT_VARIANTE: CheckerVariante = 'whatsapp_simples'
+export const DEFAULT_VARIANTE: CheckerVariante = 'telegram_telefone'

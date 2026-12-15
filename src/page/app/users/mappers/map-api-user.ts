@@ -16,7 +16,7 @@ export function mapApiUserToUser(user: ApiUser): User {
     email: user.email,
     role: mapRole(String(user.role)),
     credito: Number(user.credito) || 0,
-    ativo: Boolean(user.ativo),
+    ativo: user.ativo !== false,
     created_at: user.created_at ?? '',
     updated_at: user.updated_at ?? '',
   }

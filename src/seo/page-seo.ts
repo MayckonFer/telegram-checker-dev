@@ -10,13 +10,13 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/favicon.png`
 export const DEFAULT_SEO: PageSeoConfig = {
   title: 'Verificação de perfis Telegram',
   description:
-    'Verifique perfis e dados no Telegram por número ou e-mail em massa. Acompanhe resultados, créditos, histórico e integre via API.',
+    'Verifique perfis e dados no Telegram por número em massa. Acompanhe resultados, créditos, histórico e integre via API.',
 }
 
 export const SIGN_IN_SEO: PageSeoConfig = {
   title: 'Entrar',
   description:
-    'Acesse sua conta do Telegram Checker para verificar perfis do Telegram por número ou e-mail em massa.',
+    'Acesse sua conta do Telegram Checker para verificar perfis do Telegram por número em massa.',
 }
 
 /** Rotas estáticas (mais específicas primeiro). */
@@ -48,7 +48,7 @@ const STATIC_PAGE_SEO: Array<{ path: string; seo: PageSeoConfig }> = [
     seo: {
       title: 'Checker',
       description:
-        'Envie planilhas de números ou e-mails para verificar perfis do Telegram em massa.',
+        'Envie planilhas de números para verificar perfis do Telegram em massa.',
     },
   },
   {

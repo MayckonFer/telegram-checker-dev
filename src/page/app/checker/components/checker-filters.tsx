@@ -15,7 +15,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-import { VARIANTE_LABELS } from '../constants'
 import type { CheckerFile, CheckerFileStatus } from '../types'
 
 const STATUS_OPTIONS: { value: CheckerFileStatus; label: string }[] = [
@@ -26,41 +25,25 @@ const STATUS_OPTIONS: { value: CheckerFileStatus; label: string }[] = [
   { value: 'cancelado', label: 'Cancelado' },
 ]
 
-/** Labels únicos — whatsapp_* e telegram_* compartilham "Simples"/"Avançado". */
-const VARIANTE_OPTIONS = Array.from(
-  new Map(
-    Object.entries(VARIANTE_LABELS).map(([raw, label]) => [
-      label,
-      { value: label, label, raw },
-    ]),
-  ).values(),
-)
-
 type CheckerFiltersDraft = {
   fileName: string
   createdAt: DatePickerRangeValue
   status: CheckerFileStatus | ''
-  varianteLabel: string
 }
 
 const EMPTY_FILTERS: CheckerFiltersDraft = {
   fileName: '',
   createdAt: undefined,
   status: '',
-  varianteLabel: '',
 }
 
 function hasAppliedFilters(table: ReturnType<typeof useDataTable<CheckerFile>>['table']) {
   const fileName = table.getColumn('fileName')?.getFilterValue()
   const createdAt = table.getColumn('createdAt')?.getFilterValue() as DatePickerRangeValue
   const status = table.getColumn('status')?.getFilterValue()
-  const varianteLabel = table.getColumn('varianteLabel')?.getFilterValue()
 
   return Boolean(
-    (typeof fileName === 'string' && fileName.trim()) ||
-      createdAt?.from ||
-      status ||
-      varianteLabel,
+    (typeof fileName === 'string' && fileName.trim()) || createdAt?.from || status,
   )
 }
 
@@ -71,14 +54,12 @@ export function CheckerFilters() {
   const fileNameColumn = table.getColumn('fileName')
   const createdAtColumn = table.getColumn('createdAt')
   const statusColumn = table.getColumn('status')
-  const varianteColumn = table.getColumn('varianteLabel')
   const filtersApplied = hasAppliedFilters(table)
 
   function handleApplyFilters() {
     fileNameColumn?.setFilterValue(draft.fileName.trim() || undefined)
     createdAtColumn?.setFilterValue(draft.createdAt?.from ? draft.createdAt : undefined)
     statusColumn?.setFilterValue(draft.status || undefined)
-    varianteColumn?.setFilterValue(draft.varianteLabel || undefined)
     table.setPageIndex(0)
   }
 
@@ -87,7 +68,6 @@ export function CheckerFilters() {
     fileNameColumn?.setFilterValue(undefined)
     createdAtColumn?.setFilterValue(undefined)
     statusColumn?.setFilterValue(undefined)
-    varianteColumn?.setFilterValue(undefined)
     table.setPageIndex(0)
   }
 
@@ -113,31 +93,6 @@ export function CheckerFilters() {
         onChange={(range) => setDraft((prev) => ({ ...prev, createdAt: range }))}
         className="w-auto"
       />
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="checker-filter-variante">Variante</Label>
-        <Select
-          value={draft.varianteLabel || 'all'}
-          onValueChange={(value) =>
-            setDraft((prev) => ({
-              ...prev,
-              varianteLabel: value === 'all' ? '' : value,
-            }))
-          }
-        >
-          <SelectTrigger id="checker-filter-variante">
-            <SelectValue placeholder="Todas" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todas</SelectItem>
-            {VARIANTE_OPTIONS.map(({ value, label }) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="checker-filter-status">Status</Label>

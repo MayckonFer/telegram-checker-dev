@@ -1,4 +1,4 @@
-import type { PedidoContato } from "@/types/numbercheck-api"
+import type { PedidoItem } from "@/types/numbercheck-api"
 
 import { normalizeTelegramProfile } from "../utils/normalize-telegram-profile"
 import type {
@@ -7,9 +7,25 @@ import type {
   TelegramFoundStatus,
 } from "../types"
 
-function parsePerfil(valor: string) {
-  const normalized = normalizeTelegramProfile(valor)
-  const handle = normalized ?? (valor.replace(/^@/, "").trim() || valor)
+function parseValor(valor: string) {
+  const trimmed = valor.trim()
+  const digits = trimmed.replace(/\D/g, "")
+
+  // Variante telegram_telefone: valor é E.164 / dígitos.
+  if (digits.length >= 10 && digits.length >= trimmed.replace(/\s+/g, "").length * 0.8) {
+    const national =
+      digits.startsWith("55") && digits.length >= 12 ? digits.slice(2) : digits
+    const ddd = national.length >= 10 ? national.slice(0, 2) : ""
+    const local = ddd ? national.slice(2) : national
+
+    return {
+      ddd,
+      numero: local,
+    }
+  }
+
+  const normalized = normalizeTelegramProfile(trimmed)
+  const handle = normalized ?? (trimmed.replace(/^@/, "").trim() || trimmed)
 
   return {
     ddd: "",
@@ -52,9 +68,9 @@ function mapClassificacao(value: string): ContatoClassificacaoUI {
 }
 
 export function mapPedidoContatoToResult(
-  contato: PedidoContato
+  contato: PedidoItem
 ): CheckerPhoneResult {
-  const { ddd, numero } = parsePerfil(contato.valor)
+  const { ddd, numero } = parseValor(contato.valor)
   const verificadoEmRaw = contato.verificacao?.verificado_em
   const verificadoEm = verificadoEmRaw ? new Date(verificadoEmRaw) : null
 
@@ -73,6 +89,6 @@ export function mapPedidoContatoToResult(
   }
 }
 
-export function mapPedidoContatos(contatos: PedidoContato[] | undefined) {
+export function mapPedidoContatos(contatos: PedidoItem[] | undefined) {
   return (contatos ?? []).map(mapPedidoContatoToResult)
 }

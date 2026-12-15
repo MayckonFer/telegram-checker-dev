@@ -14,6 +14,20 @@ import type {
   ContatoClassificacaoUI,
   TelegramFoundStatus,
 } from "../types"
+import { formatPhoneNumber } from "../utils"
+
+function formatPerfilLabel(row: CheckerPhoneResult) {
+  const digits = row.numero.replace(/\D/g, "")
+  const isPhone = Boolean(row.ddd) || digits.length >= 8
+
+  if (isPhone) {
+    const local = formatPhoneNumber(row.numero) || row.valor
+    return row.ddd ? `(${row.ddd}) ${local}` : local
+  }
+
+  const handle = row.numero || row.valor
+  return handle.startsWith("@") ? handle : `@${handle}`
+}
 
 function Centered({ children }: { children: ReactNode }) {
   return <div className="flex w-full justify-center text-center">{children}</div>
@@ -21,7 +35,7 @@ function Centered({ children }: { children: ReactNode }) {
 
 function formatProfileRow(row: CheckerPhoneResult): string {
   return formatRowForClipboard([
-    { label: "Perfil", value: row.numero || row.valor },
+    { label: "Perfil", value: formatPerfilLabel(row) },
     {
       label: "Telegram",
       value:
@@ -54,16 +68,26 @@ export const checkerResultsColumns: ColumnDef<CheckerPhoneResult>[] = [
         className="justify-center"
       />
     ),
-    filterFn: (row, columnId, filterValue: string) => {
-      const query = String(filterValue ?? "").trim().toLowerCase()
+    filterFn: (row, _columnId, filterValue: string) => {
+      const query = String(filterValue ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/^@/, "")
       if (!query) return true
-      const value = `${row.getValue<string>(columnId)} ${row.original.valor}`.toLowerCase()
-      return value.includes(query.replace(/^@/, ""))
+      const label = formatPerfilLabel(row.original).toLowerCase()
+      const raw = `${row.original.numero} ${row.original.valor} ${row.original.ddd}`.toLowerCase()
+      const digitsQuery = query.replace(/\D/g, "")
+      const digitsRaw = raw.replace(/\D/g, "")
+      return (
+        label.includes(query) ||
+        raw.includes(query) ||
+        (digitsQuery.length > 0 && digitsRaw.includes(digitsQuery))
+      )
     },
     cell: ({ row }) => (
       <Centered>
-        <span className="font-medium">
-          @{row.getValue<string>("numero") || row.original.valor}
+        <span className="whitespace-nowrap font-medium tabular-nums">
+          {formatPerfilLabel(row.original)}
         </span>
       </Centered>
     ),

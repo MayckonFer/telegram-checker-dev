@@ -1,143 +1,132 @@
-import { MOCK_CHECKER_FILES } from "@/mocks/checker"
+import { authApi } from "@/lib/axios"
 import type {
   CreatePedidoRequest,
   CreatePedidoResponse,
   ExportFormato,
+  ListPedidoItensParams,
   ListPedidosParams,
   Pedido,
+  PedidoItem,
+  PedidoItensListResponse,
   PedidosListResponse,
 } from "@/types/numbercheck-api"
 
-function delay(ms = 150) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-function fileToPedido(file: (typeof MOCK_CHECKER_FILES)[number]): Pedido {
-  const id = Number(String(file.id).replace(/\D/g, "")) || Date.now()
-  const status =
-    file.status === "concluido"
-      ? "finalizado"
-      : file.status === "erro"
-        ? "erro"
-        : file.status === "processando"
-          ? "processando"
-          : "pendente"
-
-  return {
-    id,
-    user_id: 1,
-    canal: "whatsapp",
-    variante: file.variante || "whatsapp_simples",
-    status,
-    progresso_pct: file.progress ?? (status === "finalizado" ? 100 : 0),
-    processados: file.processados ?? 0,
-    total_processar: file.total ?? 0,
-    tempo_decorrido: null,
-    task_id: null,
-    task_status: null,
-    task_total: null,
-    task_success: null,
-    task_failure: null,
-    total_itens: file.total ?? 0,
-    extraidos: file.total ?? 0,
-    sucessos: file.whatsapp ?? 0,
-    falhas: 0,
-    processando: status === "processando" ? 1 : 0,
-    nao_encontrados: 0,
-    wpp: file.whatsapp ?? 0,
-    gasto: file.gasto ?? 0,
-    meta: {
-      fixos: file.fixos,
-      moveis: file.moveis,
-      contato_valido: file.anatel,
-      total_linhas: file.total,
-      ufs: file.stats?.uf,
-      ddds: file.stats?.ddd,
-      fileName: file.fileName,
-      inputType: file.inputType,
-    },
-    created_at: file.createdAt.toISOString(),
-    updated_at: file.createdAt.toISOString(),
-    contatos: [],
-  }
-}
-
-const pedidosStore: Pedido[] = MOCK_CHECKER_FILES.map(fileToPedido)
+const PEDIDO_ITENS_PAGE_LIMIT = 200
 
 export async function listPedidos(
   params: ListPedidosParams = {}
 ): Promise<PedidosListResponse> {
-  await delay()
   const page = params.page ?? 1
   const limit = params.limit ?? 20
-  const start = (page - 1) * limit
-  const data = pedidosStore.slice(start, start + limit)
+
+  const { data } = await authApi.get<PedidosListResponse>("/pedidos", {
+    params: { page, limit },
+  })
 
   return {
-    total: pedidosStore.length,
-    page,
-    limit,
-    data: structuredClone(data),
+    total: Number(data.total) || 0,
+    page: Number(data.page) || page,
+    limit: Number(data.limit) || limit,
+    pages: data.pages === undefined ? undefined : Number(data.pages),
+    data: Array.isArray(data.data) ? data.data : [],
   }
 }
 
 export async function getPedido(id: number | string): Promise<Pedido> {
-  await delay()
-  const numericId = Number(id)
-  const pedido = pedidosStore.find((item) => item.id === numericId)
+  const { data } = await authApi.get<Pedido>(`/pedidos/${id}`)
+  return data
+}
 
-  if (!pedido) {
-    throw new Error("Pedido não encontrado (mock).")
+export async function listPedidoItens(
+  id: number | string,
+  params: ListPedidoItensParams = {}
+): Promise<PedidoItensListResponse> {
+  const page = params.page ?? 1
+  const limit = params.limit ?? PEDIDO_ITENS_PAGE_LIMIT
+
+  const { data } = await authApi.get<PedidoItensListResponse>(
+    `/pedidos/${id}/itens`,
+    { params: { page, limit } }
+  )
+
+  return {
+    pedido_id: data.pedido_id === undefined ? undefined : Number(data.pedido_id),
+    total: Number(data.total) || 0,
+    page: Number(data.page) || page,
+    limit: Number(data.limit) || limit,
+    pages: data.pages === undefined ? undefined : Number(data.pages),
+    data: Array.isArray(data.data) ? data.data : [],
+  }
+}
+
+/** Agrega todas as páginas de itens (API limita `limit` em 200). */
+export async function listAllPedidoItens(
+  id: number | string
+): Promise<PedidoItem[]> {
+  const first = await listPedidoItens(id, {
+    page: 1,
+    limit: PEDIDO_ITENS_PAGE_LIMIT,
+  })
+  const pages = Math.max(
+    1,
+    first.pages ?? Math.ceil(first.total / Math.max(first.limit, 1))
+  )
+
+  if (pages <= 1) {
+    return first.data
   }
 
-  return structuredClone(pedido)
+  const rest = await Promise.all(
+    Array.from({ length: pages - 1 }, (_, index) =>
+      listPedidoItens(id, {
+        page: index + 2,
+        limit: PEDIDO_ITENS_PAGE_LIMIT,
+      })
+    )
+  )
+
+  return first.data.concat(...rest.map((page) => page.data))
+}
+
+function toNumberList(value: string[] | string | undefined) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean)
+  }
+
+  if (typeof value === "string") {
+    return value
+      .split(/[\n,;]+/)
+      .map((item) => item.trim())
+      .filter(Boolean)
+  }
+
+  return []
 }
 
 export async function createPedido(
   payload: CreatePedidoRequest
 ): Promise<CreatePedidoResponse> {
-  await delay(300)
-
-  const id = Math.max(0, ...pedidosStore.map((p) => p.id)) + 1
-  const total =
-    (Array.isArray(payload.novos) ? payload.novos.length : 0) ||
-    (Array.isArray(payload.reprocessar) ? payload.reprocessar.length : 0) ||
-    100
-
-  const pedido: Pedido = {
-    id,
-    user_id: 1,
-    canal: "whatsapp",
-    variante: payload.variante ?? "whatsapp_simples",
-    status: "processando",
-    progresso_pct: 5,
-    processados: 0,
-    total_processar: total,
-    tempo_decorrido: null,
-    task_id: `mock-${id}`,
-    task_status: "running",
-    task_total: total,
-    task_success: 0,
-    task_failure: 0,
-    total_itens: total,
-    extraidos: 0,
-    sucessos: 0,
-    falhas: 0,
-    processando: total,
-    nao_encontrados: 0,
-    wpp: 0,
-    gasto: 0,
-    meta: payload.meta ?? { fileName: payload.file?.name },
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    contatos: [],
+  const body = {
+    variante: payload.variante ?? "telegram_telefone",
+    novos: toNumberList(payload.novos),
+    reprocessar: toNumberList(payload.reprocessar),
+    nao_reprocessar: toNumberList(payload.nao_reprocessar),
+    reprocessar_recentes: Boolean(payload.reprocessar_recentes),
+    meta: payload.meta ?? null,
+    ...(payload.usar_preview !== undefined
+      ? { usar_preview: payload.usar_preview }
+      : {}),
   }
 
-  pedidosStore.unshift(pedido)
+  const { data } = await authApi.post<CreatePedidoResponse>("/pedidos", body)
 
   return {
-    pedido: structuredClone(pedido),
-    credito: 9_500,
+    pedido: data.pedido,
+    credito: Number(data.credito),
+    custo_estimado:
+      data.custo_estimado === undefined || data.custo_estimado === null
+        ? undefined
+        : Number(data.custo_estimado),
   }
 }
 
@@ -145,18 +134,37 @@ export async function exportPedido(
   id: number | string,
   formato: ExportFormato = "csv"
 ) {
-  await delay()
-  const content = "valor,whatsapp\n5511999998888,sim\n"
-  const blob = new Blob([content], {
-    type:
-      formato === "xlsx"
-        ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        : "text/csv;charset=utf-8;",
+  const { data, headers } = await authApi.get<Blob>(`/pedidos/${id}/export`, {
+    params: { formato },
+    responseType: "blob",
   })
 
+  if (data.type.includes("application/json")) {
+    const text = await data.text()
+    let message = text || "Não foi possível exportar o pedido."
+
+    try {
+      const parsed = JSON.parse(text) as { erro?: string; message?: string }
+      message = parsed.erro || parsed.message || message
+    } catch {
+      // mantém o texto bruto quando a API não devolve JSON válido
+    }
+
+    throw new Error(message)
+  }
+
+  const contentDisposition = headers["content-disposition"] as string | undefined
+  const fileNameFromHeader = contentDisposition?.match(
+    /filename\*?=(?:UTF-8''|")?([^\";]+)"?/i
+  )?.[1]
+  const decodedName = fileNameFromHeader
+    ? decodeURIComponent(fileNameFromHeader.replace(/["']/g, "").trim())
+    : null
+
   return {
-    blob,
-    fileName: `pedido-${id}.${formato === "xlsx" ? "xlsx" : "csv"}`,
+    blob: data,
+    fileName:
+      decodedName || `pedido-${id}.${formato === "xlsx" ? "xlsx" : "csv"}`,
   }
 }
 

@@ -20,7 +20,7 @@ import { StatCard } from './components/stat-card'
 const quickAccessItems = [
   {
     title: 'Checker',
-    description: 'Verifique perfis do Telegram por número ou e-mail em lote.',
+    description: 'Verifique perfis do Telegram por número em lote.',
     href: '/checker',
     icon: CheckCheck,
   },

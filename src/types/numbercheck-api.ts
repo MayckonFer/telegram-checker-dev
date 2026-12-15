@@ -1,10 +1,7 @@
-/** Tipos do contrato NumberCheck WhatsApp (API.md). */
+/** Tipos do contrato NumberCheck Telegram. */
 
-export const CHECKER_VARIANTES = [
-  "whatsapp_simples",
-  "whatsapp_avancado",
-] as const
-export type CheckerVariante = (typeof CHECKER_VARIANTES)[number]
+export const CHECKER_VARIANTES = ["telegram_telefone"] as const
+export type CheckerVariante = (typeof CHECKER_VARIANTES)[number] | string
 
 export const PEDIDO_STATUS = [
   "pendente",
@@ -47,12 +44,21 @@ export type ConfigVariante = {
   nome: CheckerVariante | string
   task_type: string
   preco_por_10k_usd: number
+  entrada?: string
+  tamanho_bloco?: number
+  preco_por_bloco?: number
   exemplo_custo_500?: CustoEstimado | Record<string, unknown>
+  exemplo_custo_1000?: CustoEstimado | Record<string, unknown>
 }
 
 export type ConfigResponse = {
+  canal?: string
+  entradas?: string[]
+  min_linhas?: number
   min_numeros: number
   max_numeros: number
+  bloco?: number
+  credito_atual?: number
   cache_dias: number
   export_dias_limite: number
   variantes: ConfigVariante[]
@@ -70,6 +76,9 @@ export type ParseFileResponse = {
   numeros: string[]
   excel_notacao_cientifica: number
   aviso_excel: string | null
+  canal?: string
+  tipo_entrada?: string
+  valores?: string[]
 }
 
 export type PreviewNumeroBase = {
@@ -97,8 +106,15 @@ export type PreviewResumo = {
   ufs_unicas: number
   sem_cadup: number
   custo: CustoEstimado | Record<string, unknown>
+  custo_arquivo?: CustoEstimado | Record<string, unknown>
+  credito_atual?: number
+  saldo_suficiente?: boolean
+  aviso_saldo?: string | null
   cache_dias: number
   minimo_numeros: number
+  minimo_linhas?: number
+  tamanho_bloco?: number
+  preco_por_bloco?: number
   excel_notacao_cientifica: number
   sem_55_prefixados: number
   aviso_invalidos?: string | null
@@ -111,6 +127,7 @@ export type PreviewResumo = {
 export type PreviewResponse = {
   variante: CheckerVariante | string
   canal: string
+  tipo_entrada?: string
   task_type: string
   resumo: PreviewResumo
   ufs_mapa: Record<string, number>
@@ -148,9 +165,12 @@ export type PedidoContatoVerificacao = {
   verificado_em: string | null
 }
 
-export type PedidoContato = {
+/** Item de GET /pedidos/:id/itens (contrato real usa `tipo`). */
+export type PedidoItem = {
   id: number
-  canal: string
+  tipo?: string
+  /** Legado / aliases de mocks. */
+  canal?: string
   valor: string
   classificacao: ContatoClassificacao
   enviado_api: boolean
@@ -158,16 +178,44 @@ export type PedidoContato = {
   verificacao: PedidoContatoVerificacao | null
 }
 
+/** @deprecated Preferir PedidoItem */
+export type PedidoContato = PedidoItem
+
+export type PedidoItensListResponse = {
+  pedido_id?: number
+  total: number
+  page: number
+  limit: number
+  pages?: number
+  data: PedidoItem[]
+}
+
+export type ListPedidoItensParams = {
+  page?: number
+  limit?: number
+}
+
 export type Pedido = {
   id: number
   user_id: number
   canal: string
+  entrada?: string
   variante: CheckerVariante | string
   status: PedidoStatus
   progresso_pct: number
   processados: number
   total_processar: number
-  tempo_decorrido: number | string | null
+  tempo_decorrido:
+    | number
+    | string
+    | {
+        segundos?: number
+        minutos?: number
+        label?: string
+        created_at?: string
+        updated_at?: string
+      }
+    | null
   task_id: string | null
   task_status: string | null
   task_total: number | null
@@ -180,17 +228,18 @@ export type Pedido = {
   processando: number
   nao_encontrados: number
   wpp: number
-  gasto: number
+  gasto: number | string
   meta: PedidoMeta | null
   created_at: string
   updated_at: string
-  contatos?: PedidoContato[]
+  contatos?: PedidoItem[]
 }
 
 export type PedidosListResponse = {
   total: number
   page: number
   limit: number
+  pages?: number
   data: Pedido[]
 }
 
@@ -213,6 +262,7 @@ export type CreatePedidoRequest = {
 export type CreatePedidoResponse = {
   pedido: Pedido
   credito: number
+  custo_estimado?: number
 }
 
 export type CreditoHistoricoItem = {
@@ -220,8 +270,8 @@ export type CreditoHistoricoItem = {
   user_id: number
   pedido_id: number | null
   tipo: CreditoTipo
-  valor: number
-  saldo_depois: number
+  valor: number | string
+  saldo_depois: number | string
   observacao: string | null
   admin_id: number | null
   created_at: string
@@ -238,7 +288,7 @@ export type ApiUser = {
   email: string
   role: UserApiRole | string
   credito: number | string
-  ativo: boolean
+  ativo?: boolean
   created_at?: string
   updated_at?: string
 }

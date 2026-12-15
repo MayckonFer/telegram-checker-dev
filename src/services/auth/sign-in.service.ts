@@ -1,3 +1,4 @@
+import { authApi } from "@/lib/axios"
 import {
   mapApiUserToAuthUser,
   setAuthTokens,
@@ -12,30 +13,46 @@ export type SignInRequest = {
 
 export type SignInUser = AuthUser
 
+type SignInApiResponse = {
+  token: string
+  user: {
+    id: number | string
+    nome: string
+    email: string
+    role: string
+    credito?: number | string
+    base2b_client_id?: number | string | null
+  }
+}
+
 export type SignInResponse = {
   token: string
   user: SignInUser
 }
 
-/** UI clone: qualquer e-mail/senha entram (sem API). */
 export async function signIn({
   email,
+  password,
 }: SignInRequest): Promise<SignInResponse> {
-  await new Promise((resolve) => setTimeout(resolve, 250))
+  const { data } = await authApi.post<SignInApiResponse>("/auth/login", {
+    email,
+    senha: password,
+  })
 
   const user = mapApiUserToAuthUser({
-    id: 1,
-    nome: email.split("@")[0] || "Usuário Demo",
-    email: email.trim() || "demo@example.com",
-    role: "admin",
-    credito: 1000,
+    id: data.user.id,
+    nome: data.user.nome,
+    email: data.user.email,
+    role: data.user.role,
+    credito: data.user.credito,
     ativo: true,
   })
 
-  const token = `ui-mock-token-${Date.now()}`
-
-  setAuthTokens(token)
+  setAuthTokens(data.token)
   setAuthUser(user)
 
-  return { token, user }
+  return {
+    token: data.token,
+    user,
+  }
 }

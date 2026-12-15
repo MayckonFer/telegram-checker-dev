@@ -22,8 +22,11 @@ export function VarianteSelector({
     variantes && variantes.length > 0
       ? variantes
       : [
-          { nome: 'whatsapp_simples', task_type: 'ws', preco_por_10k_usd: 0.7 },
-          { nome: 'whatsapp_avancado', task_type: 'ws_advanced', preco_por_10k_usd: 1 },
+          {
+            nome: 'telegram_telefone',
+            task_type: 'tg',
+            preco_por_10k_usd: 0.3,
+          },
         ]
 
   return (

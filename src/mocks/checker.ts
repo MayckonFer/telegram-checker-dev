@@ -158,7 +158,7 @@ function buildFile(options: {
   const createdAtDate = new Date(createdAt)
 
   const total = stats.total ?? Math.round(10000 * factor)
-  const variante = "whatsapp_simples"
+  const variante = "telegram_telefone"
 
   return {
     id,
@@ -203,25 +203,23 @@ export const MOCK_CHECKER_FILES: CheckerFile[] = [
   }),
   buildFile({
     id: "check-2",
-    fileName: "leads-campanha-emails.csv",
+    fileName: "leads-campanha-numeros.csv",
     size: 812_000,
     createdAt: "2026-11-09T10:05:00",
     status: "concluido",
     factor: 0.4,
     keys: 8,
     whatsappRate: 0.68,
-    inputType: "email",
   }),
   buildFile({
     id: "check-3",
-    fileName: "clientes-vip-emails.csv",
+    fileName: "clientes-vip-numeros.csv",
     size: 148_500,
     createdAt: "2026-11-08T16:40:00",
     status: "concluido",
     factor: 0.08,
     keys: 5,
     whatsappRate: 0.81,
-    inputType: "email",
   }),
   buildFile({
     id: "check-4",
@@ -235,13 +233,12 @@ export const MOCK_CHECKER_FILES: CheckerFile[] = [
   }),
   buildFile({
     id: "check-5",
-    fileName: "emails-invalidos.csv",
+    fileName: "numeros-invalidos.csv",
     size: 32_000,
     createdAt: "2026-11-06T18:30:00",
     status: "erro",
     factor: 0.01,
     keys: 1,
-    inputType: "email",
   }),
   buildFile({
     id: "check-6",
@@ -310,8 +307,6 @@ export function buildMockSimpleQueryResult(phone: string): SimpleQueryResult {
     bio: "Bio de exemplo",
     avatarUrl: null,
     photoExpiresAt: null,
-    signalStatus: "found",
-    existsOnSignal: true,
     consultadoEm: new Date().toISOString(),
   }
 }

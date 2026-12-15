@@ -8,12 +8,8 @@ import { formatDateAndHours } from '@/utils/date-and-hours.util'
 import { formatRowForClipboard } from '@/utils/format-row-for-clipboard.util'
 
 import { AvatarPreviewCell } from '../components/avatar-preview-cell'
-import { SignalStatusCell } from '../components/signal-status-cell'
 import { TelegramStatusCell } from '../components/telegram-status-cell'
-import {
-  SIGNAL_LOOKUP_LABELS,
-  TELEGRAM_LOOKUP_LABELS,
-} from '../constants'
+import { TELEGRAM_LOOKUP_LABELS } from '../constants'
 import type { SimpleQueryResult } from '../types'
 import { formatPhoneNumber } from '../utils'
 
@@ -36,7 +32,6 @@ function formatSimpleQueryRow(row: SimpleQueryResult): string {
   return formatRowForClipboard([
     { label: 'Número', value: formatPhoneLabel(row) },
     { label: 'Telegram', value: TELEGRAM_LOOKUP_LABELS[row.telegramStatus] },
-    { label: 'Signal', value: SIGNAL_LOOKUP_LABELS[row.signalStatus] },
     { label: 'Nome', value: fullName(row) || '—' },
     { label: 'Username', value: row.username ? `@${row.username}` : '—' },
     { label: 'Bio', value: row.bio || '—' },
@@ -70,18 +65,6 @@ const simpleQueryDataColumns: ColumnDef<SimpleQueryResult>[] = [
     cell: ({ row }) => (
       <Centered>
         <TelegramStatusCell variant="simple" status={row.original.telegramStatus} />
-      </Centered>
-    ),
-  },
-  {
-    accessorKey: 'signalStatus',
-    meta: { label: 'Signal' },
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Signal" className="justify-center" />
-    ),
-    cell: ({ row }) => (
-      <Centered>
-        <SignalStatusCell status={row.original.signalStatus} />
       </Centered>
     ),
   },

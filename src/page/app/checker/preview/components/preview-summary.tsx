@@ -35,17 +35,18 @@ const METRICS: {
   {
     key: 'novos',
     label: 'Novos',
-    getValue: (preview) => preview.novos.length,
+    getValue: (preview) => preview.resumo.novos ?? preview.novos.length,
   },
   {
     key: 'reprocessar',
     label: 'Reprocessar',
-    getValue: (preview) => preview.elegiveis_reprocessar.length,
+    getValue: (preview) =>
+      preview.resumo.elegiveis_reprocessar ?? preview.elegiveis_reprocessar.length,
   },
   {
     key: 'recentes',
     label: 'Cache recente',
-    getValue: (preview) => preview.recentes.length,
+    getValue: (preview) => preview.resumo.recentes ?? preview.recentes.length,
   },
   {
     key: 'envio',

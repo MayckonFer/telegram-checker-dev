@@ -10,7 +10,15 @@ import {
 import type { CheckerFile, CheckerFileStatus, StatsFromAPI } from '../types'
 
 function parseInputType(value: unknown): CheckerInputType {
-  return value === 'email' ? 'email' : 'numero'
+  const normalized = String(value ?? '')
+    .trim()
+    .toLowerCase()
+
+  if (normalized === 'telefone' || normalized === 'numero' || normalized === 'número') {
+    return 'numero'
+  }
+
+  return 'numero'
 }
 
 function mapPedidoStatus(status: string): CheckerFileStatus {
@@ -63,14 +71,14 @@ export function mapPedidoToCheckerFile(
 ): CheckerFile {
   const createdAt = new Date(pedido.created_at)
   const meta = pedido.meta ?? {}
-  const variante = String(pedido.variante ?? 'whatsapp_simples')
+  const variante = String(pedido.variante ?? 'telegram_telefone')
 
   return {
     id: String(pedido.id),
     fileName: typeof meta.fileName === 'string' && meta.fileName.trim()
       ? meta.fileName
       : `Pedido #${pedido.id}`,
-    inputType: parseInputType(meta.inputType),
+    inputType: parseInputType(meta.inputType ?? pedido.entrada),
     variante,
     varianteLabel: getVarianteLabel(variante),
     createdAt,

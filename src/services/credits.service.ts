@@ -1,4 +1,4 @@
-import { getAuthUser } from "@/lib/auth-token"
+import { getMe } from "@/services/auth/get-me.service"
 
 export type ActiveBonusApi = {
   expires_at: string
@@ -14,13 +14,12 @@ export type MeCreditsApi = {
   active_bonuses: ActiveBonusApi[]
 }
 
-/** UI clone: saldo local do usuário mockado. */
+/** Saldo vem de GET /auth/me (NumberCheck). Bônus ainda não existem nesta API. */
 export async function getMeCredits(): Promise<MeCreditsApi> {
-  await new Promise((resolve) => setTimeout(resolve, 80))
-  const user = getAuthUser()
+  const user = await getMe()
 
   return {
-    credits: String(user?.credito ?? 1000),
+    credits: String(user.credito),
     active_bonuses: [],
   }
 }

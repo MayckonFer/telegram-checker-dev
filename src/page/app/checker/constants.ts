@@ -1,20 +1,20 @@
 export const CHECKER_BASE = "/checker"
 
-export const CHECKER_INPUT_TYPES = ["numero", "email"] as const
+export const CHECKER_INPUT_TYPES = ["numero"] as const
 export type CheckerInputType = (typeof CHECKER_INPUT_TYPES)[number]
 
 export const CHECKER_INPUT_TYPE_LABELS: Record<CheckerInputType, string> = {
   numero: "Número",
-  email: "E-mail",
 }
 
 /** Fallback se GET /config ainda não respondeu. */
 export const FILE_RETENTION_DAYS = 15
 
 export const VARIANTE_LABELS: Record<string, string> = {
+  telegram_telefone: "Telegram (telefone)",
+  // legado (pedidos antigos / mocks)
   telegram_simples: "Simples",
   telegram_avancado: "Avançado",
-  // legado (pedidos antigos / mocks)
   whatsapp_simples: "Simples",
   whatsapp_avancado: "Avançado",
 }
@@ -35,12 +35,14 @@ export function getCheckerNovoPath() {
   return `${CHECKER_BASE}/novo`
 }
 
-export function getCheckerInputNoun(inputType: CheckerInputType) {
-  return inputType === "email" ? "e-mails" : "números"
+export function getCheckerInputNoun(_inputType: CheckerInputType = "numero") {
+  return "números"
 }
 
-export function getCheckerInputNounSingular(inputType: CheckerInputType) {
-  return inputType === "email" ? "e-mail" : "número"
+export function getCheckerInputNounSingular(
+  _inputType: CheckerInputType = "numero",
+) {
+  return "número"
 }
 
 export const TELEGRAM_FOUND_LABELS = {
@@ -67,11 +69,6 @@ export const TELEGRAM_ACCOUNT_LABELS = {
 export const TELEGRAM_LOOKUP_LABELS = {
   found: "Encontrado no Telegram",
   not_resolved: "Número não encontrado no Telegram",
-} as const
-
-export const SIGNAL_LOOKUP_LABELS = {
-  found: "Encontrado no Signal",
-  not_found_or_private: "Número não encontrado no Signal",
 } as const
 
 /** @deprecated alias */

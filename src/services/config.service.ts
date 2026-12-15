@@ -1,68 +1,52 @@
+import { authApi } from "@/lib/axios"
 import type {
+  CheckerVariante,
   ConfigResponse,
   CustoEstimado,
   EstimarCustoRequest,
 } from "@/types/numbercheck-api"
 
-const MOCK_CONFIG: ConfigResponse = {
-  min_numeros: 1,
-  max_numeros: 100_000,
-  cache_dias: 7,
-  export_dias_limite: 7,
-  variantes: [
-    {
-      nome: "whatsapp_simples",
-      task_type: "lookup_simple",
-      preco_por_10k_usd: 12,
-    },
-    {
-      nome: "whatsapp_avancado",
-      task_type: "lookup_advanced",
-      preco_por_10k_usd: 28,
-    },
-  ],
-  ufs_ddds_brasil: null,
+const DEFAULT_VARIANTE: CheckerVariante = "telegram_telefone"
+
+type EstimarCustoApiResponse = Partial<CustoEstimado> & {
+  variante?: string
+  minimo_linhas?: number
+  custo_estimado?: number
+  quantidade_consultas?: number
 }
 
-function buildCusto(
-  variante: string,
-  quantidade: number
+export function normalizeCusto(
+  data: EstimarCustoApiResponse = {},
 ): CustoEstimado {
-  const preco =
-    MOCK_CONFIG.variantes.find((item) => item.nome === variante)
-      ?.preco_por_10k_usd ?? 12
-  const minimo = 100
-  const quantidadeCobravel = Math.max(quantidade, minimo)
-  const custo = (quantidadeCobravel / 10_000) * preco
-
   return {
-    variante,
-    quantidade_enviar: quantidade,
-    minimo_cobranca: minimo,
-    quantidade_cobravel: quantidadeCobravel,
-    preco_por_10k_usd: preco,
-    custo_estimado_usd: custo,
-    aviso_minimo:
-      quantidade < minimo
-        ? `Cobrança mínima de ${minimo} perfis.`
-        : null,
-    unitario_efetivo_usd: custo / Math.max(quantidadeCobravel, 1),
+    variante: data.variante ?? DEFAULT_VARIANTE,
+    quantidade_enviar: Number(data.quantidade_enviar ?? data.quantidade_consultas ?? 0),
+    minimo_cobranca: Number(data.minimo_cobranca ?? data.minimo_linhas ?? 0),
+    quantidade_cobravel: Number(data.quantidade_cobravel ?? 0),
+    preco_por_10k_usd: Number(data.preco_por_10k_usd ?? 0),
+    custo_estimado_usd: Number(
+      data.custo_estimado_usd ?? data.custo_estimado ?? 0,
+    ),
+    aviso_minimo: data.aviso_minimo ?? null,
+    unitario_efetivo_usd: Number(data.unitario_efetivo_usd ?? 0),
   }
 }
 
-export async function getConfig() {
-  await delay()
-  return structuredClone(MOCK_CONFIG)
+export async function getConfig(): Promise<ConfigResponse> {
+  const { data } = await authApi.get<ConfigResponse>("/config")
+  return data
 }
 
-export async function estimarCusto(payload: EstimarCustoRequest = {}) {
-  await delay()
-  return buildCusto(
-    payload.variante ?? "whatsapp_simples",
-    payload.quantidade ?? 0
+export async function estimarCusto(
+  payload: EstimarCustoRequest = {},
+): Promise<CustoEstimado> {
+  const { data } = await authApi.post<EstimarCustoApiResponse>(
+    "/config/estimar-custo",
+    {
+      variante: payload.variante ?? DEFAULT_VARIANTE,
+      quantidade: payload.quantidade ?? 0,
+    },
   )
-}
 
-function delay(ms = 120) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+  return normalizeCusto(data)
 }

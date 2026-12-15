@@ -22,12 +22,6 @@ type SummaryItem = {
 export function FileSummaryChips({ file }: FileSummaryChipsProps) {
   const items: SummaryItem[] = [
     {
-      key: 'variante',
-      label: 'Variante',
-      value: file.varianteLabel,
-      icon: <MessageCircle className="size-4 text-primary" aria-hidden />,
-    },
-    {
       key: 'total',
       label: 'Total',
       value: formatNumber(file.total),

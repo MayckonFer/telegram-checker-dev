@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { useAuth } from '@/context/auth-provider'
 import { isAdminRole, type UserRole } from '@/enums/user-role.enum'
 import { getApiErrorMessage } from '@/lib/api-error'
+import { useInvalidateCredits } from '@/page/app/credits/use-invalidate-credits'
 import {
   adjustUserCredito,
   createUser as createUserRequest,
@@ -19,6 +20,7 @@ import { usersQueryKeys } from './query-keys'
 export function useUsersController() {
   const queryClient = useQueryClient()
   const { user, isAuthenticated } = useAuth()
+  const invalidateCredits = useInvalidateCredits()
   const isAdmin = isAdminRole(user?.role)
 
   const usersQuery = useQuery({
@@ -92,8 +94,15 @@ export function useUsersController() {
     }) => {
       return adjustUserCredito(userId, { valor, observacao })
     },
-    onSuccess: async (data) => {
+    onSuccess: async (data, variables) => {
       await queryClient.invalidateQueries({ queryKey: usersQueryKeys.list() })
+
+      if (String(user?.id) === String(variables.userId)) {
+        await invalidateCredits({
+          reason: variables.observacao?.trim() || 'Ajuste de crédito',
+        })
+      }
+
       toast.success('Crédito ajustado com sucesso.', {
         description: `Novo saldo: ${moneyFormat(Number(data.credito))}`,
       })

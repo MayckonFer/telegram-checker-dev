@@ -1,12 +1,14 @@
-import { useRoutes } from 'react-router-dom'
+import { useRoutes } from "react-router-dom"
 
-import { PageSeo } from '@/components/page-seo'
+import { PageSeo } from "@/components/page-seo"
+import { useAuth } from "@/context/auth-provider"
 
-import { appRoutes } from './app.routes'
+import { appRoutes } from "./app.routes"
+import { authRoutes } from "./auth.routes"
 
-/** UI clone: sempre rotas autenticadas (login desativado). */
 export function AppRoutes() {
-  const element = useRoutes(appRoutes)
+  const { isAuthenticated } = useAuth()
+  const element = useRoutes(isAuthenticated ? appRoutes : authRoutes)
 
   return (
     <>
