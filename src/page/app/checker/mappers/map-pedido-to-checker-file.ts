@@ -27,7 +27,7 @@ function mapPedidoStatus(status: string): CheckerFileStatus {
   if (normalized === 'finalizado') return 'finalizado'
   if (normalized === 'concluido' || normalized === 'concluida') return 'concluido'
   if (normalized === 'pendente') return 'pendente'
-  if (normalized === 'processando') return 'processando'
+  if (normalized === 'processando' || normalized === 'executando') return 'processando'
   if (normalized === 'cancelado') return 'cancelado'
   if (normalized === 'erro' || normalized === 'falhou') return 'erro'
 

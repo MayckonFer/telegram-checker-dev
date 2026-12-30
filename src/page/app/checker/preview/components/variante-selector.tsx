@@ -1,6 +1,6 @@
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { moneyFormat } from '@/utils/money.util'
+import { moneyFormat, unitMoneyFormat } from '@/utils/money.util'
 import type { CheckerVariante, ConfigVariante } from '@/types/numbercheck-api'
 
 import { getVarianteLabel } from '../../constants'
@@ -12,22 +12,26 @@ type VarianteSelectorProps = {
   onChange: (value: CheckerVariante) => void
 }
 
+function formatVariantePrice(option: ConfigVariante) {
+  const bloco = Number(option.tamanho_bloco ?? 0)
+  const precoBloco = Number(option.preco_por_bloco)
+
+  if (bloco > 1 && Number.isFinite(precoBloco) && precoBloco > 0) {
+    return `${unitMoneyFormat(precoBloco)} por bloco de ${bloco.toLocaleString('pt-BR')}`
+  }
+
+  return `${moneyFormat(option.preco_por_10k_brl)} por 10 mil números`
+}
+
 export function VarianteSelector({
   value,
   variantes,
   disabled,
   onChange,
 }: VarianteSelectorProps) {
-  const options =
-    variantes && variantes.length > 0
-      ? variantes
-      : [
-          {
-            nome: 'telegram_telefone',
-            task_type: 'tg',
-            preco_por_10k_usd: 0.3,
-          },
-        ]
+  const options = variantes ?? []
+
+  if (options.length <= 1) return null
 
   return (
     <div className="space-y-3">
@@ -52,7 +56,7 @@ export function VarianteSelector({
                   {getVarianteLabel(optionValue)}
                 </span>
                 <span className="block text-xs text-muted-foreground">
-                  {moneyFormat(option.preco_por_10k_usd)} por 10 mil perfis
+                  {formatVariantePrice(option)}
                 </span>
               </span>
             </label>

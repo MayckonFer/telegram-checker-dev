@@ -47,7 +47,7 @@ export function CheckerPreview() {
     canConfirm,
   } = useCheckerPreviewController()
 
-  const warnings = collectPreviewWarnings(preview)
+  const warnings = collectPreviewWarnings(preview, custo)
 
   useLayoutEffect(() => {
     const element = sidebarRef.current

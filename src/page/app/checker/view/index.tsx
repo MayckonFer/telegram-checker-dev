@@ -14,7 +14,6 @@ import { CheckerBreadcrumb } from '../components/checker-breadcrumb'
 import { FileNotFound } from '../components/file-not-found'
 import { FileSummaryChips } from '../components/file-summary-chips'
 import { CHECKER_BASE, getCheckerStatisticsPath } from '../constants'
-import { checkerResultsColumns } from './columns'
 import { CheckerResultsFilters } from './components/checker-results-filters'
 import { DownloadBaseButton } from './components/download-base-button'
 import { useCheckerPedidoController } from './controller'
@@ -23,9 +22,12 @@ export function CheckerView() {
   const { fileId = '' } = useParams()
   const {
     file,
-    contatos,
+    rows,
+    columns,
+    exportColumns,
     exportDiasLimite,
     isLoading,
+    isError,
     canAccess,
     isExpired,
     isPending,
@@ -36,7 +38,7 @@ export function CheckerView() {
     return (
       <div className="container mx-auto flex min-h-64 items-center justify-center gap-2 p-6 text-muted-foreground">
         <Loader2 className="size-5 animate-spin" />
-        <span className="text-sm">Carregando pedido...</span>
+        <span className="text-sm">Carregando arquivo do pedido...</span>
       </div>
     )
   }
@@ -91,13 +93,19 @@ export function CheckerView() {
       {isExpired ? (
         <div className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           O prazo de exportação deste pedido expirou ({exportDiasLimite} dias). A visualização
-          permanece disponível, mas o download pode ser bloqueado pela API.
+          do arquivo não está mais disponível.
+        </div>
+      ) : null}
+
+      {isError ? (
+        <div className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          Não foi possível baixar o arquivo de resultados deste pedido.
         </div>
       ) : null}
 
       <DataTableProvider
-        columns={checkerResultsColumns}
-        data={contatos}
+        columns={columns}
+        data={rows}
         options={{
           pagination: { pageSize: 20 },
           sorting: true,
@@ -107,7 +115,7 @@ export function CheckerView() {
         }}
       >
         <div className="space-y-6">
-          <CheckerResultsFilters />
+          <CheckerResultsFilters columns={exportColumns} />
 
           <div className="flex flex-wrap items-center justify-between gap-4">
             <FileSummaryChips file={file} />
@@ -134,7 +142,7 @@ export function CheckerView() {
           </div>
 
           <DataTable
-            emptyMessage="Nenhum perfil encontrado."
+            emptyMessage="Nenhum número encontrado."
             emptyDescription="Ajuste os filtros para visualizar outros resultados."
           />
           <DataTablePagination />

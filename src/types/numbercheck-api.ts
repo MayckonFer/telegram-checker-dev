@@ -38,12 +38,18 @@ export type CustoEstimado = {
   custo_estimado_usd: number
   aviso_minimo: string | null
   unitario_efetivo_usd: number
+  custo_estimado_brl: number
+  preco_por_10k_brl: number
+  tamanho_bloco?: number
+  preco_por_bloco?: number
+  blocos_cobrados?: number
 }
 
 export type ConfigVariante = {
   nome: CheckerVariante | string
   task_type: string
   preco_por_10k_usd: number
+  preco_por_10k_brl: number
   entrada?: string
   tamanho_bloco?: number
   preco_por_bloco?: number
@@ -54,6 +60,8 @@ export type ConfigVariante = {
 export type ConfigResponse = {
   canal?: string
   entradas?: string[]
+  moeda?: string
+  cotacao_usd_brl?: number
   min_linhas?: number
   min_numeros: number
   max_numeros: number

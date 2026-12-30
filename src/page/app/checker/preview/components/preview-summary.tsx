@@ -24,12 +24,12 @@ const METRICS: {
   },
   {
     key: 'fixos',
-    label: 'Páginas',
+    label: 'Fixos',
     getValue: (preview) => preview.resumo.fixos,
   },
   {
     key: 'moveis',
-    label: 'Perfis',
+    label: 'Móveis',
     getValue: (preview) => preview.resumo.moveis,
   },
   {
@@ -52,6 +52,16 @@ const METRICS: {
     key: 'envio',
     label: 'A enviar',
     getValue: (_preview, opts) => opts.quantidadeEnvio,
+  },
+  {
+    key: 'ufs',
+    label: 'UFs',
+    getValue: (preview) => preview.resumo.ufs_unicas,
+  },
+  {
+    key: 'ddds',
+    label: 'DDDs',
+    getValue: (preview) => preview.resumo.ddds_unicos,
   },
 ]
 

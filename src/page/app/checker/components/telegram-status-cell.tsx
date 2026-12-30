@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { Megaphone, UserRound, UserX } from "lucide-react"
 
+import telegramIcon from "@/assets/telegram.svg"
 import { HoverCard } from "@/components/hover-card"
 
 import {
@@ -41,7 +42,9 @@ export function TelegramStatusCell(props: TelegramStatusCellProps) {
     props.variant === "simple"
       ? TELEGRAM_LOOKUP_LABELS[props.status]
       : props.variant === "mass"
-        ? TELEGRAM_FOUND_LABELS[props.status]
+        ? props.status === "sim"
+          ? "Sim"
+          : TELEGRAM_FOUND_LABELS[props.status]
         : TELEGRAM_ACCOUNT_LABELS[props.status]
 
   let content: ReactNode
@@ -75,9 +78,13 @@ export function TelegramStatusCell(props: TelegramStatusCellProps) {
   } else {
     content =
       props.status === "sim" ? (
-        <IconMark>
-          <UserRound className="size-5" aria-hidden />
-        </IconMark>
+        <img
+          src={telegramIcon}
+          alt="Telegram"
+          width={40}
+          height={40}
+          className="size-10"
+        />
       ) : (
         <span className="text-muted-foreground">—</span>
       )

@@ -174,8 +174,10 @@ export function getCheckerColumns(): ColumnDef<CheckerFile>[] {
       cell: ({ row }) => <ExpirationCountdownBadge expiresAt={row.original.expiresAt} />,
     },
     numberColumn('total', 'Total'),
-    numberColumn('moveis', 'Perfis'),
-    numberColumn('fixos', 'Páginas'),
+    numberColumn('fixos', 'Fixos'),
+    numberColumn('moveis', 'Móveis'),
+    numberColumn('ufs', 'UFs'),
+    numberColumn('ddds', 'DDDs'),
     numberColumn('whatsapp', 'Encontrados'),
     {
       accessorKey: 'gasto',

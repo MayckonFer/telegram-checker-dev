@@ -42,9 +42,7 @@ export type CheckerFile = {
   progress?: number
   processados: number
   total: number
-  /** Páginas (legado fixos). */
   fixos: number
-  /** Perfis pessoais (legado móveis). */
   moveis: number
   ufs: number
   ddds: number
@@ -83,6 +81,12 @@ export type CheckerPhoneResult = {
   classificacao: ContatoClassificacaoUI
   verificadoEm: Date | null
   statusItem: string
+}
+
+/** Linha do arquivo exportado (GET /pedidos/:id/export). */
+export type PedidoExportRow = {
+  id: string
+  [column: string]: string
 }
 
 /** Resultado da consulta simples por telefone (Telegram). */

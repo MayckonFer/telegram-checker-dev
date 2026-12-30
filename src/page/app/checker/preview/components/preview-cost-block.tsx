@@ -1,6 +1,6 @@
 import { ArrowRight, Coins, Loader2 } from 'lucide-react'
 
-import { moneyFormat } from '@/utils/money.util'
+import { moneyFormat, unitMoneyFormat } from '@/utils/money.util'
 import type { CustoEstimado } from '@/types/numbercheck-api'
 
 type PreviewCostBlockProps = {
@@ -20,14 +20,22 @@ export function PreviewCostBlock({
   quantidade,
   isEstimating,
 }: PreviewCostBlockProps) {
-  const estimated = Number(custo?.custo_estimado_usd ?? 0)
+  const estimated = Number(custo?.custo_estimado_brl ?? 0)
   const after = Number(credito ?? 0) - estimated
   const minimoCobranca = custo?.minimo_cobranca
   const quantidadeCobravel = custo?.quantidade_cobravel
-  const precoPor10k = custo?.preco_por_10k_usd
+  const precoPor10k = custo?.preco_por_10k_brl
+  const tamanhoBloco = Number(custo?.tamanho_bloco ?? 0)
+  const precoPorBloco = Number(custo?.preco_por_bloco)
+  const blocosCobrados = custo?.blocos_cobrados
+  const usaBloco =
+    tamanhoBloco > 1 && Number.isFinite(precoPorBloco) && precoPorBloco > 0
   const showDetails =
     custo != null &&
-    (minimoCobranca != null || quantidadeCobravel != null || precoPor10k != null)
+    (minimoCobranca != null ||
+      quantidadeCobravel != null ||
+      precoPor10k != null ||
+      usaBloco)
 
   return (
     <div className="space-y-3 rounded-md border border-border/70 bg-muted/15 p-4">
@@ -46,7 +54,7 @@ export function PreviewCostBlock({
         </div>
         <div>
           <p className="text-xs text-muted-foreground">
-            Custo ({formatCount(quantidade)} núm.)
+            Custo ({formatCount(quantidade)} números)
           </p>
           <p className="mt-1 text-base font-semibold tabular-nums text-red-600 dark:text-red-400">
             − {moneyFormat(estimated)}
@@ -69,8 +77,13 @@ export function PreviewCostBlock({
           <span>Mín. cobrança: {formatCount(minimoCobranca)}</span>
           <ArrowRight className="size-3" aria-hidden />
           <span>
-            Cobrável: {formatCount(quantidadeCobravel)} ·{' '}
-            {moneyFormat(Number(precoPor10k ?? 0))} / 10k
+            Cobrável: {formatCount(quantidadeCobravel)}
+            {usaBloco
+              ? ` · ${unitMoneyFormat(precoPorBloco)} / bloco de ${formatCount(tamanhoBloco)}`
+              : ` · ${moneyFormat(Number(precoPor10k ?? 0))} / 10k`}
+            {usaBloco && typeof blocosCobrados === 'number'
+              ? ` · ${formatCount(blocosCobrados)} bloco(s)`
+              : ''}
           </span>
         </p>
       ) : null}

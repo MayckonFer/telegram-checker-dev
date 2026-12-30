@@ -13,3 +13,15 @@ export function moneyFormat(value: number, hideAcronym?: boolean) {
     maximumFractionDigits: 2,
   })
 }
+
+/** Preço unitário/bloco: preserva casas além dos centavos (ex.: R$ 0,035). */
+export function unitMoneyFormat(value: number) {
+  const amount = Number.isFinite(value) ? value : 0
+
+  return amount.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  })
+}

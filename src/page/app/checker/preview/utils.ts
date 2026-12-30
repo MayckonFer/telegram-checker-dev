@@ -33,16 +33,22 @@ export function getQuantidadeCobravel(
   return novos + elegiveis + recentes
 }
 
-export function collectPreviewWarnings(preview: PreviewResponse | null) {
+export function collectPreviewWarnings(
+  preview: PreviewResponse | null,
+  custo?: CustoEstimado | null,
+) {
   if (!preview) return [] as string[]
 
   const { resumo } = preview
+  const previewCusto = isCustoEstimado(resumo.custo) ? resumo.custo : null
+
   return [
     resumo.aviso_invalidos,
     resumo.aviso_fixos,
     resumo.aviso_cadup,
     resumo.aviso_55,
     resumo.aviso_excel,
+    custo?.aviso_minimo ?? previewCusto?.aviso_minimo,
   ]
     .filter((value): value is string => Boolean(value && String(value).trim()))
     .map((value) =>
@@ -104,18 +110,14 @@ export function resolveConfirmBlockers(options: {
   }
 
   if (quantidade <= 0) {
-    blockers.push('Nenhum perfil elegível para envio.')
+    blockers.push('Nenhum número móvel elegível para envio.')
   }
 
   if (quantidade > 0 && quantidade < minNumeros) {
-    blockers.push(`Quantidade abaixo do mínimo de ${minNumeros.toLocaleString('pt-BR')} perfis.`)
+    blockers.push(`Quantidade abaixo do mínimo de ${minNumeros.toLocaleString('pt-BR')} números.`)
   }
 
-  if (custo?.aviso_minimo) {
-    blockers.push(custo.aviso_minimo)
-  }
-
-  const estimated = custo?.custo_estimado_usd ?? 0
+  const estimated = custo?.custo_estimado_brl ?? 0
   if (estimated > credito) {
     blockers.push(
       `Crédito insuficiente. Custo ${moneyFormat(estimated)} · saldo ${moneyFormat(credito)}.`,

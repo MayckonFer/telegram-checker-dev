@@ -2,6 +2,7 @@ const PROCESSAMENTO_STATUS_LABELS: Record<string, string> = {
   aguardando: 'Aguardando',
   pendente: 'Pendente',
   processando: 'Processando',
+  executando: 'Processando',
   concluido: 'Concluído',
   concluida: 'Concluído',
   concluido_parcial: 'Concluído',
@@ -22,6 +23,7 @@ const PROCESSAMENTO_PENDING_STATUSES = new Set([
   'aguardando',
   'pendente',
   'processando',
+  'executando',
 ])
 
 const PROCESSAMENTO_FAILED_STATUSES = new Set(['erro', 'falhou', 'cancelado'])

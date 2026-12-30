@@ -204,7 +204,7 @@ export function useCheckerPreviewController() {
       fileName: file.name,
       inputType,
     }
-    const debitoEstimadoPreview = custo?.custo_estimado_usd
+    const debitoEstimadoPreview = custo?.custo_estimado_brl
 
     try {
       const data = await createPedidoMutation.mutateAsync(payload)

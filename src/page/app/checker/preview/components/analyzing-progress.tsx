@@ -32,7 +32,7 @@ export function AnalyzingProgress({ active, fileName, className }: AnalyzingProg
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium">Analisando arquivo</p>
           <p className="truncate text-xs text-muted-foreground">
-            {fileName ?? 'Validando perfis, cache e custo estimado'}
+            {fileName ?? 'Validando números, cache e custo estimado'}
           </p>
         </div>
       </div>

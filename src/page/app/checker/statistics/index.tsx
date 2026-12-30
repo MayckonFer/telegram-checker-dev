@@ -16,7 +16,9 @@ import { buildPhoneStatsData, CHART_COLORS } from './utils'
 
 export function CheckerStatistics() {
   const { fileId = '' } = useParams()
-  const { file, isLoading, notFound, canAccess } = useCheckerPedidoController(fileId)
+  const { file, isLoading, notFound, canAccess } = useCheckerPedidoController(fileId, {
+    loadExport: false,
+  })
 
   if (isLoading) {
     return (
@@ -62,7 +64,7 @@ export function CheckerStatistics() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard
-          title="Tipo: Páginas x Perfis"
+          title="Tipo: Fixos x Móveis"
           subtitle={`Total: ${formatNumber((stats.fixo ?? 0) + (stats.movel ?? 0))}`}
           hasData={statsData.fixosMoveis.some((item) => item.value > 0)}
         >
@@ -70,7 +72,7 @@ export function CheckerStatistics() {
         </ChartCard>
 
         <ChartCard
-          title="Perfis encontrados"
+          title="Contas encontradas no Telegram"
           subtitle={`Encontrados: ${formatNumber(file.whatsapp)} · processados: ${formatNumber(file.total)}`}
           hasData={file.total > 0}
         >
@@ -90,13 +92,13 @@ export function CheckerStatistics() {
       {hasMoveis ? (
         <section className="space-y-4">
           <h3 className="text-md font-semibold tracking-tight">
-            Perfis ({formatNumber(stats.movel)})
+            Distribuição ({formatNumber(stats.movel)})
           </h3>
           <div className="grid gap-4 lg:grid-cols-2">
-            <ChartCard title="UFs (legado)" hasData={statsData.ufsMoveis.length > 0}>
+            <ChartCard title="UFs" hasData={statsData.ufsMoveis.length > 0}>
               <StatsBarChart data={statsData.ufsMoveis} categoryKey="uf" />
             </ChartCard>
-            <ChartCard title="DDDs (legado)" hasData={statsData.dddsMoveis.length > 0}>
+            <ChartCard title="DDDs" hasData={statsData.dddsMoveis.length > 0}>
               <StatsBarChart data={statsData.dddsMoveis} categoryKey="ddd" />
             </ChartCard>
           </div>
@@ -106,13 +108,13 @@ export function CheckerStatistics() {
       {hasFixos && !hasMoveis ? (
         <section className="space-y-4">
           <h3 className="text-md font-semibold tracking-tight">
-            Páginas ({formatNumber(stats.fixo)})
+            Fixos ({formatNumber(stats.fixo)})
           </h3>
           <div className="grid gap-4 lg:grid-cols-2">
-            <ChartCard title="UFs (legado)" hasData={statsData.ufsFixos.length > 0}>
+            <ChartCard title="UFs" hasData={statsData.ufsFixos.length > 0}>
               <StatsBarChart data={statsData.ufsFixos} categoryKey="uf" color={CHART_COLORS[1]} />
             </ChartCard>
-            <ChartCard title="DDDs (legado)" hasData={statsData.dddsFixos.length > 0}>
+            <ChartCard title="DDDs" hasData={statsData.dddsFixos.length > 0}>
               <StatsBarChart data={statsData.dddsFixos} categoryKey="ddd" color={CHART_COLORS[1]} />
             </ChartCard>
           </div>

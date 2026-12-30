@@ -53,7 +53,7 @@ export function useSimulatedProgress({
 
 export function getAnalyzingProgressLabel(progress: number) {
   if (progress < 25) return 'Lendo arquivo…'
-  if (progress < 50) return 'Normalizando perfis…'
+  if (progress < 50) return 'Normalizando números…'
   if (progress < 75) return 'Consultando cache…'
   if (progress < 92) return 'Estimando custo…'
   return 'Finalizando análise…'

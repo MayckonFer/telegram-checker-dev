@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { Coins, FileText, MessageCircle, UserRound, Users } from 'lucide-react'
+import { Coins, FileText, Globe, MessageCircle, Phone, Smartphone } from 'lucide-react'
 
+import iconBrasil from '@/assets/icon-brasil.svg'
 import { HoverCard } from '@/components/hover-card'
 import { Separator } from '@/components/ui/separator'
 import { formatNumber } from '@/utils/format-number.util'
@@ -28,22 +29,34 @@ export function FileSummaryChips({ file }: FileSummaryChipsProps) {
       icon: <FileText className="size-4 text-primary" aria-hidden />,
     },
     {
-      key: 'moveis',
-      label: 'Perfis',
-      value: formatNumber(file.moveis),
-      icon: <UserRound className="size-4 text-primary" aria-hidden />,
+      key: 'fixos',
+      label: 'Fixos',
+      value: formatNumber(file.fixos),
+      icon: <Phone className="size-4 text-primary" aria-hidden />,
     },
     {
-      key: 'fixos',
-      label: 'Páginas',
-      value: formatNumber(file.fixos),
-      icon: <Users className="size-4 text-primary" aria-hidden />,
+      key: 'moveis',
+      label: 'Móveis',
+      value: formatNumber(file.moveis),
+      icon: <Smartphone className="size-4 text-primary" aria-hidden />,
     },
     {
       key: 'whatsapp',
       label: 'Encontrados',
       value: formatNumber(file.whatsapp),
       icon: <MessageCircle className="size-4 text-primary" aria-hidden />,
+    },
+    {
+      key: 'ufs',
+      label: 'UFs',
+      value: formatNumber(file.ufs),
+      icon: <img src={iconBrasil} alt="" className="size-4" aria-hidden />,
+    },
+    {
+      key: 'ddds',
+      label: 'DDDs',
+      value: formatNumber(file.ddds),
+      icon: <Globe className="size-4 text-primary" aria-hidden />,
     },
     {
       key: 'gasto',

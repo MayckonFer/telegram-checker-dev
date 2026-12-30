@@ -101,8 +101,8 @@ export function buildPhoneStatsData(stats: StatsFromAPI): PhoneStatsData {
       { name: 'Inválidos', value: stats.invalid ?? 0 },
     ],
     fixosMoveis: [
-      { name: 'Páginas', value: stats.fixo ?? 0 },
-      { name: 'Perfis', value: stats.movel ?? 0 },
+      { name: 'Fixos', value: stats.fixo ?? 0 },
+      { name: 'Móveis', value: stats.movel ?? 0 },
     ],
     ufsFixos,
     ufsMoveis,

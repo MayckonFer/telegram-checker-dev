@@ -1,22 +1,31 @@
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
 import { useAuth } from '@/context/auth-provider'
 import { getConfig } from '@/services/config.service'
-import { getPedido, listAllPedidoItens } from '@/services/pedidos.service'
+import { getPedido } from '@/services/pedidos.service'
 import {
   canAccessProcessamentoResults,
   isProcessamentoPending,
 } from '@/utils/format-processamento-status.util'
 
 import { FILE_RETENTION_DAYS } from '../constants'
-import { mapPedidoContatos } from '../mappers/map-pedido-contato'
 import { mapPedidoToCheckerFile } from '../mappers/map-pedido-to-checker-file'
 import { checkerQueryKeys } from '../query-keys'
 import { isCheckerFileExpired } from '../utils'
+import { buildPedidoExportColumns } from './columns'
+import { loadPedidoExportTable, type PedidoExportRow } from './parse-pedido-export'
 
-export function useCheckerPedidoController(pedidoId: string) {
+const EMPTY_COLUMNS: string[] = []
+const EMPTY_ROWS: PedidoExportRow[] = []
+
+export function useCheckerPedidoController(
+  pedidoId: string,
+  options: { loadExport?: boolean } = {},
+) {
   const { isAuthenticated } = useAuth()
   const enabled = isAuthenticated && Boolean(pedidoId)
+  const loadExport = options.loadExport ?? true
 
   const configQuery = useQuery({
     queryKey: checkerQueryKeys.config(),
@@ -43,28 +52,39 @@ export function useCheckerPedidoController(pedidoId: string) {
   const isExpired = file ? isCheckerFileExpired(file.expiresAt) : false
   const isPending = file ? isProcessamentoPending(file.status) : false
 
-  const itensQuery = useQuery({
-    queryKey: checkerQueryKeys.pedidoItens(pedidoId),
-    queryFn: () => listAllPedidoItens(pedidoId),
-    enabled: enabled && canAccess,
+  const exportQuery = useQuery({
+    queryKey: checkerQueryKeys.pedidoExport(pedidoId),
+    queryFn: () => loadPedidoExportTable(pedidoId),
+    enabled: enabled && loadExport && canAccess && !isExpired,
   })
 
-  const contatos = mapPedidoContatos(itensQuery.data)
-  const isLoadingResults = canAccess && itensQuery.isLoading
+  const exportColumns = exportQuery.data?.columns ?? EMPTY_COLUMNS
+  const rows = exportQuery.data?.rows ?? EMPTY_ROWS
+  const columns = useMemo(
+    () => buildPedidoExportColumns(exportColumns),
+    [exportColumns],
+  )
 
   return {
     file,
-    contatos,
+    rows,
+    columns,
+    exportColumns,
     exportDiasLimite,
-    isLoading: pedidoQuery.isLoading || configQuery.isLoading || isLoadingResults,
-    isError: pedidoQuery.isError || (canAccess && itensQuery.isError),
-    isFetching: pedidoQuery.isFetching || itensQuery.isFetching,
+    isLoading:
+      pedidoQuery.isLoading ||
+      configQuery.isLoading ||
+      (loadExport && canAccess && !isExpired && exportQuery.isLoading),
+    isError:
+      pedidoQuery.isError ||
+      (loadExport && canAccess && !isExpired && exportQuery.isError),
+    isFetching: pedidoQuery.isFetching || exportQuery.isFetching,
     canAccess,
     isExpired,
     isPending,
     notFound: pedidoQuery.isError || (!pedidoQuery.isLoading && !pedido),
     refetch: async () => {
-      await Promise.all([pedidoQuery.refetch(), itensQuery.refetch()])
+      await Promise.all([pedidoQuery.refetch(), exportQuery.refetch()])
     },
   }
 }
